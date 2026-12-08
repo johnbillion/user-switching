@@ -30,17 +30,11 @@ abstract class Test extends \WP_UnitTestCase {
 			$user = $factory->user->create_and_get( array(
 				'role' => $role,
 			) );
-			if ( is_wp_error( $user ) ) {
-				throw new \RuntimeException( 'Failed to create user: ' . $user->get_error_message() );
-			}
 			self::$users[ $name ] = $user;
 
 			$tester = $factory->user->create_and_get( array(
 				'role' => $role,
 			) );
-			if ( is_wp_error( $tester ) ) {
-				throw new \RuntimeException( 'Failed to create tester: ' . $tester->get_error_message() );
-			}
 			self::$testers[ $name ] = $tester;
 		}
 
@@ -48,17 +42,11 @@ abstract class Test extends \WP_UnitTestCase {
 			$super_user = $factory->user->create_and_get( array(
 				'role' => 'administrator',
 			) );
-			if ( is_wp_error( $super_user ) ) {
-				throw new \RuntimeException( 'Failed to create super user: ' . $super_user->get_error_message() );
-			}
 			self::$users['super'] = $super_user;
 
 			$super_tester = $factory->user->create_and_get( array(
 				'role' => 'administrator',
 			) );
-			if ( is_wp_error( $super_tester ) ) {
-				throw new \RuntimeException( 'Failed to create super tester: ' . $super_tester->get_error_message() );
-			}
 			self::$testers['super'] = $super_tester;
 
 			grant_super_admin( self::$users['super']->ID );

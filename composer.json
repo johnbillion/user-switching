@@ -27,7 +27,7 @@
 		"composer/installers": "^1.0 || ^2.0"
 	},
 	"require-dev": {
-		"johnbillion/plugin-infrastructure": "3.0.1",
+		"johnbillion/plugin-infrastructure": "3.0.3",
 		"johnbillion/wp-compat": "2.0.1",
 		"php-stubs/wordpress-stubs": "7.2.0",
 		"phpcompatibility/phpcompatibility-wp": "2.1.8",
@@ -35,7 +35,8 @@
 		"phpstan/phpstan-phpunit": "2.0.11",
 		"swissspidy/phpstan-no-private": "1.0.0",
 		"szepeviktor/phpstan-wordpress": "2.0.4",
-		"wp-coding-standards/wpcs": "3.4.1"
+		"wp-coding-standards/wpcs": "3.4.1",
+		"wp-phpunit/wp-phpunit": "7.2.0"
 	},
 	"autoload-dev": {
 		"psr-4": {
