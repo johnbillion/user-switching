@@ -41,7 +41,7 @@ jobs:
           - '8.6'
           - '7.4'
       fail-fast: false
-    uses: johnbillion/plugin-infrastructure/.github/workflows/reusable-acceptance-tests.yml@397e494be2492a12d59a67a15499e1d1f3efe6de # 3.0.1
+    uses: johnbillion/plugin-infrastructure/.github/workflows/reusable-acceptance-tests.yml@eb2d82e393c234644ce3c627508f5ddb5aa6152f # 3.0.3
     with:
       wp: 'nightly'
       php: ${{ matrix.php }}
@@ -52,7 +52,7 @@ jobs:
     name: Nightly ${{ matrix.label }}
     permissions:
       contents: read # Needed to clone the repo.
-    uses: johnbillion/plugin-infrastructure/.github/workflows/reusable-integration-tests.yml@397e494be2492a12d59a67a15499e1d1f3efe6de # 3.0.1
+    uses: johnbillion/plugin-infrastructure/.github/workflows/reusable-integration-tests.yml@eb2d82e393c234644ce3c627508f5ddb5aa6152f # 3.0.3
     strategy:
       matrix:
         label:
