@@ -44,9 +44,9 @@ jobs:
       matrix:
         include:
           # Latest:
-          - wp: '7.2-RC2'
-            php: '8.5'
-          - wp: '7.2-RC2'
+          - wp: '7.2'
+            php: '8.6'
+          - wp: '7.2'
             php: '7.4'
           # Latest -1:
           - wp: '7.1'
