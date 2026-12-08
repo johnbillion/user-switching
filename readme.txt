@@ -1,6 +1,6 @@
 # User Switching
 
-Stable tag: 1.12.2
+Stable tag: 1.12.3
 Tested up to: 7.1
 License: GPL v2 or later
 Tags: users, user switching, fast user switching, multisite, woocommerce
@@ -136,6 +136,8 @@ No. This can be enabled though by installing the [User Switching for Regular Adm
 ### Can the ability to switch accounts be granted to other users or roles?
 
 Yes. The `switch_users` meta capability can be explicitly granted to a user or a role to allow them to switch users regardless of whether or not they have the `edit_users` capability. For practical purposes, the user or role will also need the `list_users` capability so they can access the Users menu in the WordPress admin area.
+
+On Multisite, a user who is not a Super Admin cannot switch to a Super Admin, even if they have the `switch_users` capability.
 
 ~~~php
 add_filter( 'user_has_cap', function( $allcaps, $caps, $args, $user ) {

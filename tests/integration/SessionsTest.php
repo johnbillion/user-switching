@@ -166,6 +166,51 @@ final class SessionsTest extends Test {
 	}
 
 	/**
+	 * @covers \user_switching::remember
+	 * @covers \switch_to_user
+	 */
+	public function testSwitchedSessionRemainsValidWhenOriginatingSessionExpires(): void {
+		$operator = self::$testers[ is_multisite() ? 'super' : 'admin' ];
+		$author = self::$users['author'];
+		$operator_sessions = WP_Session_Tokens::get_instance( $operator->ID );
+		$author_sessions = WP_Session_Tokens::get_instance( $author->ID );
+		$browser_expiries = [];
+		add_action( 'set_logged_in_cookie', static function ( string $cookie, int $expire ) use ( &$browser_expiries ): void {
+			$browser_expiries[] = $expire;
+		}, 10, 2 );
+
+		// Issue a remembered login with only a minute left on its cookie and server session.
+		wp_set_current_user( $operator->ID );
+		$one_minute = static fn (): int => MINUTE_IN_SECONDS;
+		add_filter( 'auth_cookie_expiration', $one_minute );
+		wp_set_auth_cookie( $operator->ID, true );
+		remove_filter( 'auth_cookie_expiration', $one_minute );
+		$operator_token = wp_get_session_token();
+		self::assertGreaterThan( time(), $browser_expiries[0] );
+
+		$switched_at = time();
+		switch_to_user( $author->ID, user_switching::remember() );
+		$switched_token = wp_get_session_token();
+		self::assertSame( 0, $browser_expiries[1], 'A nearly expired remembered login should switch to a browser-session cookie.' );
+
+		$operator_session = $operator_sessions->get( $operator_token );
+		$switched_session = $author_sessions->get( $switched_token );
+		self::assertIsArray( $operator_session );
+		self::assertIsArray( $switched_session );
+		self::assertGreaterThanOrEqual( $switched_at + 2 * DAY_IN_SECONDS, $switched_session['expiration'] );
+		self::assertTrue( user_switching::authenticate_old_user( $operator ) );
+
+		// Backdate the original session so WordPress expires it on its next read.
+		$operator_session['expiration'] = time() - 1;
+		$operator_sessions->update( $operator_token, $operator_session );
+
+		self::assertFalse( $operator_sessions->verify( $operator_token ) );
+		self::assertFalse( user_switching::authenticate_old_user( $operator ) );
+		self::assertTrue( $author_sessions->verify( $switched_token ), 'The switched session should remain valid after its originating session expires.' );
+		self::assertSame( $author->ID, wp_validate_auth_cookie( '', 'logged_in' ) );
+	}
+
+	/**
 	 * @covers \switch_to_user
 	 * @covers \switch_off_user
 	 */
@@ -237,5 +282,94 @@ final class SessionsTest extends Test {
 		// Verify the original session token was reused
 		self::assertCount( 1, $admin_manager->get_all() );
 		self::assertNotNull( $admin_manager->get( $admin_token ) );
+	}
+
+	/**
+	 * @covers \user_switching::action_wp_logout
+	 */
+	public function testOriginatingSessionIsDestroyedWhenSwitchedUserLogsOut(): void {
+		$admin = self::$testers['admin'];
+		$admin_manager = WP_Session_Tokens::get_instance( $admin->ID );
+		$admin_token = $admin_manager->create( time() + DAY_IN_SECONDS );
+		$admin_other_token = $admin_manager->create( time() + DAY_IN_SECONDS );
+		$author_manager = WP_Session_Tokens::get_instance( self::$users['author']->ID );
+
+		wp_set_current_user( $admin->ID );
+		wp_set_auth_cookie( $admin->ID, false, '', $admin_token );
+
+		switch_to_user( self::$users['author']->ID );
+		$author_token = wp_get_session_token();
+
+		self::assertNotNull( $admin_manager->get( $admin_token ) );
+
+		wp_logout();
+
+		self::assertNull( $author_manager->get( $author_token ) );
+		self::assertNull( $admin_manager->get( $admin_token ), 'The session that the user switched from should be destroyed' );
+		self::assertNotNull( $admin_manager->get( $admin_other_token ), 'Other sessions for the user should not be affected' );
+	}
+
+	/**
+	 * @covers \user_switching::action_wp_logout
+	 */
+	public function testEverySessionInTheSwitchStackIsDestroyedWhenSwitchedUserLogsOut(): void {
+		$admin = self::$testers['admin'];
+		$admin_manager = WP_Session_Tokens::get_instance( $admin->ID );
+		$admin_token = $admin_manager->create( time() + DAY_IN_SECONDS );
+		$author_manager = WP_Session_Tokens::get_instance( self::$users['author']->ID );
+		$editor_manager = WP_Session_Tokens::get_instance( self::$users['editor']->ID );
+
+		wp_set_current_user( $admin->ID );
+		wp_set_auth_cookie( $admin->ID, false, '', $admin_token );
+
+		switch_to_user( self::$users['author']->ID );
+		$author_token = wp_get_session_token();
+
+		switch_to_user( self::$users['editor']->ID );
+		$editor_token = wp_get_session_token();
+
+		self::assertNotNull( $admin_manager->get( $admin_token ) );
+		self::assertNotNull( $author_manager->get( $author_token ) );
+
+		wp_logout();
+
+		self::assertNull( $editor_manager->get( $editor_token ) );
+		self::assertNull( $author_manager->get( $author_token ) );
+		self::assertNull( $admin_manager->get( $admin_token ) );
+	}
+
+	/**
+	 * @covers \user_switching::action_wp_logout
+	 */
+	public function testSessionsForOldUserCookiesWithoutASessionTokenAreDestroyedWhenSwitchedUserLogsOut(): void {
+		$admin = self::$testers['admin'];
+		$admin_manager = WP_Session_Tokens::get_instance( $admin->ID );
+
+		// With no current session, each old user cookie gets a new session
+		wp_set_current_user( $admin->ID );
+		switch_to_user( self::$users['author']->ID );
+
+		self::assertNotEmpty( $admin_manager->get_all() );
+
+		wp_logout();
+
+		self::assertSame( [], $admin_manager->get_all() );
+	}
+
+	/**
+	 * @covers \user_switching::action_wp_logout
+	 */
+	public function testSessionIsNotDestroyedByAnInvalidOldUserCookieWhenLoggingOut(): void {
+		$editor = self::$users['editor'];
+		$editor_manager = WP_Session_Tokens::get_instance( $editor->ID );
+		$editor_token = $editor_manager->create( time() + DAY_IN_SECONDS );
+		$forged_cookie = implode( '|', [ $editor->user_login, time() + DAY_IN_SECONDS, $editor_token, 'invalid' ] );
+
+		$_COOKIE[ USER_SWITCHING_COOKIE ] = json_encode( [ $forged_cookie ] );
+		$_COOKIE[ USER_SWITCHING_OLDUSER_COOKIE ] = $forged_cookie;
+
+		wp_logout();
+
+		self::assertNotNull( $editor_manager->get( $editor_token ) );
 	}
 }
