@@ -41,10 +41,9 @@ jobs:
       matrix:
         include:
           # Latest:
-          # @TODO change to '7.2' once wp-phpunit 7.2.0 is published. '7.2.0' avoids requiring wp-phpunit ~7.2.0.
-          - wp: '7.2.0'
+          - wp: '7.2'
             php: '8.6'
-          - wp: '7.2.0'
+          - wp: '7.2'
             php: '7.4'
           # Latest -1:
           - wp: '7.1'
