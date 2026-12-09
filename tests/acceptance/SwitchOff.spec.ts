@@ -54,7 +54,6 @@ test.describe( 'Switch Off', () => {
 		}
 	}, async ( {
 		page,
-		admin,
 		userSwitching,
 	} ) => {
 		const loggedOutResponse = await page.goto( '/' );
@@ -62,7 +61,7 @@ test.describe( 'Switch Off', () => {
 
 		// Login as admin
 		await userSwitching.loginViaPage( 'admin', 'password' );
-		await admin.visitAdminPage( '/' );
+		await userSwitching.visitAdminPage( '/' );
 
 		// Switch off
 		await userSwitching.switchOff();
