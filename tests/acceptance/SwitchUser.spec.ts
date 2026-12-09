@@ -10,7 +10,7 @@ test.describe( 'User Switching', () => {
 
 	for ( const rememberMe of [ false, true ] ) {
 		test( `Switching accounts with Remember Me ${rememberMe ? 'checked' : 'unchecked'}`, async ( { userSwitching } ) => {
-			await userSwitching.loginViaPage( 'admin', 'password', rememberMe );
+			await userSwitching.loginViaPage( 'admin', 'password', { rememberMe } );
 			await userSwitching.switchToUser( 'editor' );
 			await userSwitching.verifyLoggedInAs( 'editor' );
 
