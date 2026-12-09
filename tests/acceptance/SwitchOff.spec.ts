@@ -14,7 +14,7 @@ test.describe( 'Switch Off', () => {
 
 	for ( const rememberMe of [ false, true ] ) {
 		test( `Switching off preserves a ${rememberMe ? 'remembered' : 'browser-only'} login`, async ( { userSwitching } ) => {
-			await userSwitching.loginViaPage( 'admin', 'password', rememberMe );
+			await userSwitching.loginViaPage( 'admin', 'password', { rememberMe } );
 			await userSwitching.verifyCookiePersistence( 'wordpress_logged_in_', 1, rememberMe );
 
 			await userSwitching.switchOff();

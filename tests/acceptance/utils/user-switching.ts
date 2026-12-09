@@ -1,18 +1,17 @@
 import { Page, expect } from '@playwright/test';
-import { GlobalUtils } from '@johnbillion/plugin-infrastructure/acceptance';
+import { GlobalUtils, PageUtils } from '@johnbillion/plugin-infrastructure/acceptance';
 
 // Simple admin utility interface to match what we need
 interface Admin {
 	visitAdminPage( path?: string, queryString?: string ): Promise<void>;
 }
 
-export class UserSwitchingUtils {
-	private page: Page;
+export class UserSwitchingUtils extends PageUtils {
 	private admin: Admin;
 	private globalUtils: GlobalUtils;
 
 	constructor( page: Page, admin: Admin, globalUtils: GlobalUtils ) {
-		this.page = page;
+		super( page );
 		this.admin = admin;
 		this.globalUtils = globalUtils;
 	}
@@ -51,24 +50,6 @@ export class UserSwitchingUtils {
 				JSON.stringify( legacyPreferences )
 			);
 		}, userId );
-	}
-
-	/**
-	 * Login via the wp-login.php page
-	 */
-	async loginViaPage( username: string, password: string, rememberMe = false ) {
-		await this.page.goto( '/wp-login.php' );
-		await this.page.fill( 'input[name="log"]', username );
-		await this.page.fill( 'input[name="pwd"]', password );
-		await this.page.locator( '#rememberme' ).setChecked( rememberMe );
-		await this.page.locator( '#wp-submit' ).click();
-
-		// Wait for the redirect to complete before returning, otherwise a subsequent
-		// navigation can race the login request and land without the auth cookie.
-		await this.page.waitForURL( /\/wp-admin\// );
-
-		// WP returns a 200 for a failed login, so assert on the logged-in state instead.
-		await expect( this.page.locator( '#wpadminbar' ) ).toBeVisible();
 	}
 
 	async verifyCookiePersistence( namePrefix: string, count: number, rememberMe: boolean ) {
