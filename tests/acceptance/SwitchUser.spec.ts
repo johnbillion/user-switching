@@ -26,12 +26,11 @@ test.describe( 'User Switching', () => {
 		}
 	}, async ( {
 		page,
-		admin,
 		userSwitching,
 	} ) => {
 		// Login as admin
 		await userSwitching.loginViaPage( 'admin', 'password' );
-		await admin.visitAdminPage( '/' );
+		await userSwitching.visitAdminPage( '/' );
 
 		// Switch to editor
 		await userSwitching.switchToUser( 'editor' );
@@ -55,12 +54,11 @@ test.describe( 'User Switching', () => {
 		}
 	}, async ( {
 		page,
-		admin,
 		userSwitching,
 	} ) => {
 		// Login as admin
 		await userSwitching.loginViaPage( 'admin', 'password' );
-		await admin.visitAdminPage( '/' );
+		await userSwitching.visitAdminPage( '/' );
 
 		// Switch to editor
 		await userSwitching.switchToUser( 'editor' );
@@ -69,7 +67,7 @@ test.describe( 'User Switching', () => {
 		await userSwitching.verifyLoggedInAs( 'editor' );
 
 		// Navigate to tools page
-		await admin.visitAdminPage( 'tools.php' );
+		await userSwitching.visitAdminPage( 'tools.php' );
 
 		// Switch back to admin
 		await userSwitching.switchBackTo( 'admin' );

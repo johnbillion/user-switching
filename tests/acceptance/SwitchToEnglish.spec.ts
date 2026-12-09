@@ -13,17 +13,17 @@ test.describe( 'Switch To English', () => {
 		}
 	}, async ( {
 		page,
-		admin,
 		userSwitching,
+		globalUtils,
 	} ) => {
 		// Create Italian admin user
-		await userSwitching.createUser( 'admin_it', 'administrator', {
+		globalUtils.createUser( 'admin_it', 'administrator', {
 			name: 'Admin IT',
 			locale: 'it_IT',
 		} );
 
 		// Create English author user
-		await userSwitching.createUser( 'author_en', 'author', {
+		globalUtils.createUser( 'author_en', 'author', {
 			name: 'Author EN',
 		} );
 
@@ -40,7 +40,7 @@ test.describe( 'Switch To English', () => {
 		await expect( switchingElement ).toHaveAttribute( 'lang', 'it-IT' );
 
 		// Go to dashboard
-		await admin.visitAdminPage( '/' );
+		await userSwitching.visitAdminPage( '/' );
 
 		// Switch back to Italian admin
 		await userSwitching.switchBackTo( 'admin_it', 'it-IT' );

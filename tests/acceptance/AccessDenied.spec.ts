@@ -12,7 +12,6 @@ test.describe( 'Access Denied', () => {
 		}
 	}, async ( {
 		page,
-		admin,
 		userSwitching,
 		globalUtils,
 	} ) => {
@@ -26,7 +25,7 @@ test.describe( 'Access Denied', () => {
 		await userSwitching.switchToUser( 'editor' );
 
 		// Try to access an admin screen which the editor can't access
-		await admin.visitAdminPage( 'tools.php', 'page=foo' );
+		await userSwitching.visitAdminPage( 'tools.php', 'page=foo' );
 
 		// Should see error in title
 		await expect( page ).toHaveTitle( /Error/ );
@@ -46,7 +45,6 @@ test.describe( 'Access Denied', () => {
 		}
 	}, async ( {
 		page,
-		admin,
 		userSwitching,
 		globalUtils,
 	}, testInfo ) => {
@@ -60,7 +58,7 @@ test.describe( 'Access Denied', () => {
 		await userSwitching.switchToUser( 'editor' );
 
 		// Try to edit an item which the editor can't access
-		await admin.visitAdminPage( 'post.php', 'post=12345&action=edit' );
+		await userSwitching.visitAdminPage( 'post.php', 'post=12345&action=edit' );
 
 		// Should see error in title
 		await expect( page ).toHaveTitle( /Error/ );
