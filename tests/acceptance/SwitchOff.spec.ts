@@ -30,12 +30,11 @@ test.describe( 'Switch Off', () => {
 		}
 	}, async ( {
 		page,
-		admin,
 		userSwitching,
 	} ) => {
 		// Login as admin
 		await userSwitching.loginViaPage( 'admin', 'password' );
-		await admin.visitAdminPage( '/' );
+		await userSwitching.visitAdminPage( '/' );
 
 		// Switch off
 		await userSwitching.switchOff();
@@ -55,12 +54,11 @@ test.describe( 'Switch Off', () => {
 		}
 	}, async ( {
 		page,
-		admin,
 		userSwitching,
 	} ) => {
 		// Login as admin
 		await userSwitching.loginViaPage( 'admin', 'password' );
-		await admin.visitAdminPage( '/' );
+		await userSwitching.visitAdminPage( '/' );
 
 		// Switch off
 		await userSwitching.switchOff();
@@ -84,18 +82,17 @@ test.describe( 'Switch Off', () => {
 		}
 	}, async ( {
 		page,
-		admin,
 		userSwitching,
 	} ) => {
 		// Login as admin
 		await userSwitching.loginViaPage( 'admin', 'password' );
-		await admin.visitAdminPage( '/' );
+		await userSwitching.visitAdminPage( '/' );
 
 		// Prepare block editor
 		await userSwitching.prepareBlockEditor();
 
 		// Edit the shared post
-		await admin.visitAdminPage( 'post.php', `post=${sharedPostId}&action=edit` );
+		await userSwitching.visitAdminPage( 'post.php', `post=${sharedPostId}&action=edit` );
 
 		// Switch off
 		await userSwitching.switchOff();
@@ -110,13 +107,12 @@ test.describe( 'Switch Off', () => {
 		}
 	}, async ( {
 		page,
-		admin,
 		userSwitching,
 		globalUtils,
 	} ) => {
 		// Login as admin
 		await userSwitching.loginViaPage( 'admin', 'password' );
-		await admin.visitAdminPage( '/' );
+		await userSwitching.visitAdminPage( '/' );
 
 		// Create a draft post
 		const postId = globalUtils.runWPCLICommand( 'post create --post_title="Draft Post" --post_status=draft --porcelain' );
@@ -125,7 +121,7 @@ test.describe( 'Switch Off', () => {
 		await userSwitching.prepareBlockEditor();
 
 		// Edit the post
-		await admin.visitAdminPage( 'post.php', `post=${postId}&action=edit` );
+		await userSwitching.visitAdminPage( 'post.php', `post=${postId}&action=edit` );
 
 		// Switch off
 		await userSwitching.switchOff();
@@ -140,19 +136,18 @@ test.describe( 'Switch Off', () => {
 		}
 	}, async ( {
 		page,
-		admin,
 		userSwitching,
 		globalUtils,
 	} ) => {
 		// Login as admin
 		await userSwitching.loginViaPage( 'admin', 'password' );
-		await admin.visitAdminPage( '/' );
+		await userSwitching.visitAdminPage( '/' );
 
 		// Create a category
 		const termId = globalUtils.runWPCLICommand( 'term create category "Hello Category" --slug=hello --porcelain' );
 
 		// Edit the term
-		await admin.visitAdminPage( 'term.php', `taxonomy=category&tag_ID=${termId}` );
+		await userSwitching.visitAdminPage( 'term.php', `taxonomy=category&tag_ID=${termId}` );
 
 		// Switch off
 		await userSwitching.switchOff();
@@ -167,22 +162,21 @@ test.describe( 'Switch Off', () => {
 		}
 	}, async ( {
 		page,
-		admin,
 		userSwitching,
 		globalUtils,
 	} ) => {
 		// Login as admin
 		await userSwitching.loginViaPage( 'admin', 'password' );
-		await admin.visitAdminPage( '/' );
+		await userSwitching.visitAdminPage( '/' );
 
 		// Create a user
-		userSwitching.createUser( 'example', 'editor', {
+		globalUtils.createUser( 'example', 'editor', {
 			name: 'Example User',
 		} );
-		const userId = globalUtils.runWPCLICommand( 'user get example --field=ID' );
+		const userId = globalUtils.getUserIdByUsername( 'example' );
 
 		// Edit the user
-		await admin.visitAdminPage( 'user-edit.php', `user_id=${userId}` );
+		await userSwitching.visitAdminPage( 'user-edit.php', `user_id=${userId}` );
 
 		// Switch off
 		await userSwitching.switchOff();
@@ -197,19 +191,18 @@ test.describe( 'Switch Off', () => {
 		}
 	}, async ( {
 		page,
-		admin,
 		userSwitching,
 		globalUtils,
 	} ) => {
 		// Login as admin
 		await userSwitching.loginViaPage( 'admin', 'password' );
-		await admin.visitAdminPage( '/' );
+		await userSwitching.visitAdminPage( '/' );
 
 		// Create an approved comment on the shared post
 		const commentId = globalUtils.runWPCLICommand( `comment create --comment_post_ID=${commentPostId} --comment_content="Great post!" --comment_approved=1 --porcelain` );
 
 		// Edit the comment
-		await admin.visitAdminPage( 'comment.php', `action=editcomment&c=${commentId}` );
+		await userSwitching.visitAdminPage( 'comment.php', `action=editcomment&c=${commentId}` );
 
 		// Switch off
 		await userSwitching.switchOff();
@@ -224,19 +217,18 @@ test.describe( 'Switch Off', () => {
 		}
 	}, async ( {
 		page,
-		admin,
 		userSwitching,
 		globalUtils,
 	} ) => {
 		// Login as admin
 		await userSwitching.loginViaPage( 'admin', 'password' );
-		await admin.visitAdminPage( '/' );
+		await userSwitching.visitAdminPage( '/' );
 
 		// Create an unapproved comment on the shared post
 		const commentId = globalUtils.runWPCLICommand( `comment create --comment_post_ID=${commentPostId} --comment_content="Pending comment" --comment_approved=0 --porcelain` );
 
 		// Edit the comment
-		await admin.visitAdminPage( 'comment.php', `action=editcomment&c=${commentId}` );
+		await userSwitching.visitAdminPage( 'comment.php', `action=editcomment&c=${commentId}` );
 
 		// Switch off
 		await userSwitching.switchOff();
