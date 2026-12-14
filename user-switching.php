@@ -1430,7 +1430,8 @@ final class user_switching {
 
 		$wc = WC();
 
-		if ( ! property_exists( $wc, 'session' ) ) {
+		// Other plugins sometimes define their own `WC()` function which might not return an object.
+		if ( ! is_object( $wc ) || ! isset( $wc->session ) || ! is_object( $wc->session ) ) {
 			return;
 		}
 
