@@ -89,6 +89,8 @@ class WC_Order {
 }
 
 /**
- * @return \WooCommerce
+ * Other plugins sometimes define their own `WC()` function, so the return value can't be trusted.
+ *
+ * @return mixed
  */
 function WC() {}
