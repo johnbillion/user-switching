@@ -57,6 +57,13 @@ final class user_switching {
 	const REDIRECT_TYPE_COMMENT = 'comment';
 
 	/**
+	 * Whether the 'Switch back to {user}' link is present in the admin toolbar when it's rendered.
+	 *
+	 * @var bool
+	 */
+	private bool $switch_back_in_admin_bar = false;
+
+	/**
 	 * Sets up all the filters and actions.
 	 */
 	public function init_hooks(): void {
@@ -79,10 +86,12 @@ final class user_switching {
 		add_filter( 'removable_query_args', [ $this, 'filter_removable_query_args' ] );
 		add_action( 'wp_meta', [ $this, 'action_wp_meta' ] );
 		add_filter( 'plugin_row_meta', [ $this, 'filter_plugin_row_meta' ], 10, 2 );
-		add_action( 'wp_footer', [ $this, 'action_wp_footer' ] );
+		// Runs after the toolbar is rendered on `wp_footer` at priority 1000:
+		add_action( 'wp_footer', [ $this, 'action_wp_footer' ], 1001 );
 		add_filter( 'wp_headers', [ $this, 'filter_wp_headers' ] );
 		add_action( 'personal_options', [ $this, 'action_personal_options' ] );
 		add_action( 'admin_bar_menu', [ $this, 'action_admin_bar_menu' ], 11 );
+		add_action( 'wp_before_admin_bar_render', [ $this, 'action_wp_before_admin_bar_render' ], PHP_INT_MAX );
 		add_action( 'shutdown', [ $this, 'action_shutdown_for_wp_die' ], 1, 0 );
 
 		// Command Palette integration:
@@ -849,10 +858,38 @@ final class user_switching {
 	}
 
 	/**
-	 * Adds a 'Switch back to {user}' link to the WordPress footer if the admin toolbar isn't showing.
+	 * Records whether the 'Switch back to {user}' link is still in the admin toolbar just before it's rendered.
+	 *
+	 * Another plugin may have removed the link or one of its ancestors such as the `my-account` node.
+	 * Nodes can't be inspected after the toolbar is rendered, so this needs to happen beforehand.
+	 */
+	public function action_wp_before_admin_bar_render(): void {
+		global $wp_admin_bar;
+
+		$this->switch_back_in_admin_bar = false;
+
+		if ( ! ( $wp_admin_bar instanceof WP_Admin_Bar ) ) {
+			return;
+		}
+
+		$node = $wp_admin_bar->get_node( 'switch-back' );
+
+		// The toolbar silently drops nodes whose parent has been removed, so the whole chain must exist.
+		while ( $node ) {
+			if ( empty( $node->parent ) || 'root' === $node->parent ) {
+				$this->switch_back_in_admin_bar = true;
+				return;
+			}
+
+			$node = $wp_admin_bar->get_node( $node->parent );
+		}
+	}
+
+	/**
+	 * Adds a 'Switch back to {user}' link to the WordPress footer if it's not shown in the admin toolbar.
 	 */
 	public function action_wp_footer(): void {
-		if ( is_admin_bar_showing() || did_action( 'wp_meta' ) ) {
+		if ( $this->switch_back_in_admin_bar || did_action( 'wp_meta' ) ) {
 			return;
 		}
 
