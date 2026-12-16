@@ -28,7 +28,7 @@
 	},
 	"require-dev": {
 		"johnbillion/plugin-infrastructure": "4.0.0",
-		"johnbillion/wp-compat": "2.0.1",
+		"johnbillion/wp-compat": "3.2.0",
 		"php-stubs/wordpress-stubs": "7.2.0",
 		"phpcompatibility/phpcompatibility-wp": "2.1.8",
 		"phpstan/phpstan": "2.1.33",
