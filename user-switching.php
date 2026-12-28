@@ -1719,7 +1719,7 @@ if ( ! function_exists( 'user_switching_get_olduser_cookie' ) ) {
 	 * @return string|false The old user cookie, or boolean false if there isn't one.
 	 */
 	function user_switching_get_olduser_cookie() {
-		if ( isset( $_COOKIE[ USER_SWITCHING_OLDUSER_COOKIE ] ) ) {
+		if ( isset( $_COOKIE[ USER_SWITCHING_OLDUSER_COOKIE ] ) && is_string( $_COOKIE[ USER_SWITCHING_OLDUSER_COOKIE ] ) ) {
 			return wp_unslash( (string) $_COOKIE[ USER_SWITCHING_OLDUSER_COOKIE ] );
 		}
 
