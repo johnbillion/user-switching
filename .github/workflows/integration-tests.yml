@@ -34,7 +34,7 @@ jobs:
     name: WP ${{ matrix.wp }}
     permissions:
       contents: read # Needed to clone the repo.
-    uses: johnbillion/plugin-infrastructure/.github/workflows/reusable-integration-tests.yml@eb721f2b960d8fc3b430ab334f43e871aec548c4 # 4.0.0
+    uses: johnbillion/plugin-infrastructure/.github/workflows/reusable-integration-tests.yml@1bd1c98b15a513f7f99e9a86960e2175d06528b7 # 5.0.0
     strategy:
       # See the following for PHP compatibility of WordPress versions:
       # https://make.wordpress.org/core/handbook/references/php-compatibility-and-wordpress-versions/
